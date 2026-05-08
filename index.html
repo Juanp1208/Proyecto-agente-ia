@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Bonga Parrilla</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" />
+
+<style>
+/* ── CHAT WIDGET ─────────────────────────────────────────────── */
+:root {
+  --chat--color-primary: #8b4513;
+  --chat--color-primary-shade-50: #6f360f;
+  --chat--color-primary-shade-100: #54280b;
+  --chat--color-secondary: #c9a84c;
+  --chat--color-secondary-shade-50: #b79234;
+  --chat--color-white: #f5ede0;
+  --chat--color-light: #241915;
+  --chat--color-light-shade-50: #1b120f;
+  --chat--color-light-shade-100: #140d0b;
+  --chat--color-medium: #8b7b70;
+  --chat--color-dark: #0c0a08;
+  --chat--color-disabled: #5e5148;
+  --chat--window--width: 390px;
+  --chat--window--height: 680px;
+  --chat--border-radius: 22px;
+  --chat--header-height: auto;
+  --chat--spacing: 1rem;
+  --chat--window--background: #140d0b;
+  --chat--header--background: linear-gradient(135deg, #2b1810 0%, #8b4513 100%);
+  --chat--header--color: #f5ede0;
+  --chat--message--bot--background: #241915;
+  --chat--message--bot--color: #f5ede0;
+  --chat--message--user--background: #8b4513;
+  --chat--message--user--color: #ffffff;
+  --chat--toggle--background: linear-gradient(135deg, #8b4513 0%, #c8501a 100%);
+  --chat--toggle--hover--background: #c8501a;
+  --chat--textarea--background: #1b120f;
+  --chat--textarea--color: #f5ede0;
+  --chat--textarea--border: 1px solid rgba(201,168,76,0.2);
+  --chat--button--background: #8b4513;
+  --chat--button--color: #ffffff;
+  --chat--message--border-radius: 18px;
+}
+
+.n8n-chat-window {
+  border: 1px solid rgba(201,168,76,0.15) !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 30px rgba(139,69,19,0.25);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+.n8n-chat-header { border-bottom: 1px solid rgba(201,168,76,0.15); }
+.n8n-chat-header h1 { font-family: 'Cormorant Garamond', serif !important; font-size: 28px !important; font-weight: 700 !important; letter-spacing: -1px; }
+.n8n-chat-header p { color: rgba(245,237,224,0.75) !important; letter-spacing: 1px; font-size: 12px !important; }
+.n8n-chat-message { animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.n8n-chat-input textarea { border-radius: 16px !important; padding: 14px !important; font-size: 14px !important; }
+.n8n-chat-send-button { border-radius: 14px !important; transition: all 0.3s ease; }
+.n8n-chat-send-button:hover { transform: scale(1.05); }
+.n8n-chat-toggle { width: 68px !important; height: 68px !important; border-radius: 50% !important; box-shadow: 0 10px 30px rgba(139,69,19,0.45), 0 0 20px rgba(200,80,26,0.3); transition: all 0.35s ease; }
+.n8n-chat-toggle:hover { transform: scale(1.08); }
+
+/* ── DESIGN TOKENS ───────────────────────────────────────────── */
+:root {
+  --negro: #0c0a08;
+  --carbon: #141210;
+  --carbon2: #1e1a16;
+  --carbon3: #2a2420;
+  --brasa: #c8501a;
+  --brasa2: #e8682a;
+  --oro: #c9a84c;
+  --oro2: #e8c96e;
+  --crema: #f5ede0;
+  --crema2: #e8d9c4;
+  --gris: #6b6560;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--negro);
+  color: var(--crema);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--carbon); }
+::-webkit-scrollbar-thumb { background: var(--brasa); border-radius: 3px; }
+
+/* ── HERO ────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(200,80,26,0.35) 0%, transparent 70%),
+    url('https://images.unsplash.com/photo-1544025162-d76694265947?w=1600&q=80') center/cover no-repeat;
+  filter: brightness(0.35);
+}
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(12,10,8,0.3) 0%, rgba(12,10,8,0) 40%, rgba(12,10,8,0.7) 100%);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  animation: heroIn 1.4s ease both;
+}
+@keyframes heroIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.hero-badge {
+  display: inline-block;
+  border: 1px solid rgba(201,168,76,0.5);
+  color: var(--oro);
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  margin-bottom: 28px;
+  font-weight: 400;
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--crema);
+  letter-spacing: -2px;
+  margin-bottom: 8px;
+}
+.hero h1 em { font-style: italic; color: var(--brasa2); }
+.hero-sub {
+  font-size: 13px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--oro);
+  margin-bottom: 48px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+.btn-cta {
+  display: inline-block;
+  background: var(--brasa);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 16px 40px;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+.btn-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--oro);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+  z-index: 0;
+}
+.btn-cta span { position: relative; z-index: 1; }
+.btn-cta:hover::before { transform: scaleX(1); }
+.btn-cta:hover { color: var(--negro); }
+.hero-scroll {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.5;
+  animation: bounce 2s ease-in-out infinite;
+}
+.hero-scroll span { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--crema2); }
+.hero-scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--brasa), transparent); }
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ── FILTROS ─────────────────────────────────────────────────── */
+.filtros-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(12,10,8,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  padding: 0 20px;
+}
+.filtros-inner {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 14px 0;
+  scrollbar-width: none;
+}
+.filtros-inner::-webkit-scrollbar { display: none; }
+.filtros-inner button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--gris);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+.filtros-inner button:hover,
+.filtros-inner button.active {
+  color: var(--oro);
+  border-color: rgba(201,168,76,0.4);
+  background: rgba(201,168,76,0.07);
+}
+
+/* ── CARRITO FAB ─────────────────────────────────────────────── */
+.carrito-fab {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: 52px;
+  height: 52px;
+  background: var(--brasa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 200;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(200,80,26,0.4);
+}
+.carrito-fab:hover { background: var(--brasa2); transform: scale(1.08); }
+.carrito-fab svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.carrito-count {
+  position: absolute;
+  top: -6px; right: -6px;
+  width: 20px; height: 20px;
+  background: var(--oro);
+  color: var(--negro);
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── CARRITO PANEL ───────────────────────────────────────────── */
+.carrito-panel {
+  position: fixed;
+  top: 88px; right: 24px;
+  width: 340px;
+  background: var(--carbon2);
+  border: 1px solid rgba(201,168,76,0.2);
+  z-index: 199;
+  display: none;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+}
+.carrito-panel.open { display: flex; }
+.carrito-header { padding: 20px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.carrito-header h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; color: var(--crema); }
+.carrito-items { list-style: none; max-height: 260px; overflow-y: auto; padding: 12px 0; }
+.carrito-items li { display: flex; justify-content: space-between; align-items: center; padding: 10px 24px; font-size: 13px; color: var(--crema2); border-bottom: 1px solid rgba(255,255,255,0.04); gap: 12px; }
+.item-name { flex: 1; font-size: 13px; }
+.item-price { color: var(--oro); font-weight: 500; white-space: nowrap; }
+.carrito-footer { padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.06); }
+.carrito-total { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 14px; color: var(--crema); }
+.carrito-total strong { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--oro); }
+.carrito-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.carrito-btns button { padding: 12px; border: none; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; }
+.btn-vaciar { background: transparent; border: 1px solid rgba(255,255,255,0.15) !important; color: var(--gris); }
+.btn-vaciar:hover { border-color: rgba(255,255,255,0.35) !important; color: var(--crema); }
+.btn-pagar { background: var(--brasa); color: #fff; }
+.btn-pagar:hover { background: var(--brasa2); }
+
+/* ── BANNER ──────────────────────────────────────────────────── */
+.banner {
+  max-width: 1200px;
+  margin: 80px auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid rgba(201,168,76,0.2);
+  overflow: hidden;
+}
+.banner-img-wrap { position: relative; height: 320px; overflow: hidden; }
+.banner-img-wrap img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75); transition: transform 0.8s ease; }
+.banner:hover .banner-img-wrap img { transform: scale(1.05); }
+.banner-text { background: var(--carbon2); padding: 48px 44px; display: flex; flex-direction: column; justify-content: center; }
+.banner-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--brasa); margin-bottom: 20px; font-weight: 500; }
+.banner-text h2 { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 600; line-height: 1.2; color: var(--crema); margin-bottom: 20px; }
+.banner-text p { font-size: 14px; line-height: 1.8; color: var(--crema2); opacity: 0.75; }
+.banner-divider { width: 48px; height: 2px; background: var(--brasa); margin: 20px 0; }
+
+/* ── SECCIONES ───────────────────────────────────────────────── */
+.section-header { max-width: 1200px; margin: 0 auto 40px; padding: 0 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.section-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--brasa); margin-bottom: 10px; font-weight: 500; }
+.section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 600; color: var(--crema); line-height: 1.1; }
+.section-line { width: 60px; height: 1px; background: var(--brasa); margin-bottom: 12px; flex-shrink: 0; }
+.section-wrap { max-width: 1200px; margin: 0 auto 80px; padding: 0 24px; }
+
+/* ── PRODUCTOS ───────────────────────────────────────────────── */
+#productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px; }
+.producto-card { background: var(--carbon2); position: relative; overflow: hidden; transition: transform 0.4s ease; }
+.producto-card:hover { z-index: 2; transform: scale(1.02); }
+.producto-img { position: relative; height: 200px; overflow: hidden; }
+.producto-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease, filter 0.4s ease; filter: brightness(0.85); }
+.producto-card:hover .producto-img img { transform: scale(1.08); filter: brightness(1); }
+.producto-cat { position: absolute; top: 12px; left: 12px; background: var(--brasa); color: #fff; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; font-weight: 500; }
+.producto-body { padding: 18px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.producto-nombre { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; color: var(--crema); margin-bottom: 6px; line-height: 1.2; }
+.producto-precio { color: var(--oro); font-size: 13px; font-weight: 500; letter-spacing: 1px; }
+.producto-add { width: 100%; background: transparent; border: none; border-top: 1px solid rgba(255,255,255,0.06); color: var(--gris); font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; padding: 14px 20px; cursor: pointer; text-align: left; transition: all 0.3s ease; display: flex; align-items: center; justify-content: space-between; }
+.producto-add::after { content: '+'; font-size: 18px; color: var(--brasa); transition: transform 0.3s ease; font-weight: 300; }
+.producto-card:hover .producto-add { background: var(--brasa); color: #fff; border-color: transparent; }
+.producto-card:hover .producto-add::after { color: #fff; transform: rotate(90deg); }
+.producto-add.agregado { background: #1a3a1a !important; color: #4ade80 !important; border-color: transparent !important; }
+.producto-add.agregado::after { content: '✓'; color: #4ade80 !important; transform: none !important; }
+.fly-img { position: fixed; object-fit: cover; pointer-events: none; z-index: 9999; border-radius: 4px; transition: all 0.75s cubic-bezier(0.4,0,0.2,1); }
+
+/* ── BENEFICIOS ──────────────────────────────────────────────── */
+.beneficios-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+.beneficio-card { background: var(--carbon2); padding: 36px 28px; transition: background 0.3s ease; position: relative; overflow: hidden; }
+.beneficio-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--brasa); transition: width 0.4s ease; }
+.beneficio-card:hover::after { width: 100%; }
+.beneficio-card:hover { background: var(--carbon3); }
+.beneficio-icon { font-size: 28px; margin-bottom: 20px; display: block; }
+.beneficio-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; color: var(--crema); margin-bottom: 10px; }
+.beneficio-card p { font-size: 13px; line-height: 1.7; color: var(--gris); }
+
+/* ── RECOMENDADOS ────────────────────────────────────────────── */
+.recomendados-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+.card-rec { background: var(--carbon2); overflow: hidden; transition: transform 0.4s ease; }
+.card-rec:hover { transform: translateY(-4px); }
+.card-rec-img { height: 160px; overflow: hidden; }
+.card-rec-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.8); transition: transform 0.5s ease, filter 0.4s ease; }
+.card-rec:hover .card-rec-img img { transform: scale(1.07); filter: brightness(1); }
+.card-rec-body { padding: 16px 18px; }
+.card-rec-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; color: var(--crema); margin-bottom: 4px; }
+.card-rec-body p { font-size: 12px; color: var(--oro); font-weight: 500; }
+
+/* ── TOP ─────────────────────────────────────────────────────── */
+.top-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.card-top { background: var(--carbon2); overflow: hidden; position: relative; transition: transform 0.4s ease; }
+.card-top:hover { transform: translateY(-4px); }
+.card-top-img { height: 200px; overflow: hidden; position: relative; }
+.card-top-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); transition: transform 0.5s ease; }
+.card-top:hover .card-top-img img { transform: scale(1.06); filter: brightness(0.9); }
+.card-top-rank { position: absolute; top: 0; left: 0; width: 44px; height: 44px; background: var(--brasa); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; color: #fff; z-index: 1; }
+.card-top-body { padding: 16px 20px; }
+.card-top-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 600; color: var(--crema); margin-bottom: 6px; }
+.card-top-elo { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gris); }
+.card-top-elo span { color: var(--oro); font-weight: 500; font-size: 13px; }
+
+/* ── DUELO ───────────────────────────────────────────────────── */
+.duelo-instruccion { font-size: 13px; color: var(--gris); text-align: center; margin-bottom: 28px; letter-spacing: 1px; }
+.duelo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.duelo-card { background: var(--carbon2); overflow: hidden; cursor: pointer; position: relative; transition: all 0.4s ease; }
+.duelo-card:hover { transform: translateY(-6px); z-index: 2; }
+.duelo-card-img { height: 140px; overflow: hidden; }
+.duelo-card-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); transition: transform 0.5s ease, filter 0.4s ease; }
+.duelo-card:hover .duelo-card-img img { transform: scale(1.1); filter: brightness(1); }
+.duelo-card-body { padding: 12px 14px; }
+.duelo-card-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; font-weight: 600; color: var(--crema); margin-bottom: 4px; line-height: 1.2; }
+.duelo-elo { font-size: 11px; color: var(--oro); font-weight: 500; }
+.duelo-card::before { content: 'Votar'; position: absolute; inset: 0; background: rgba(200,80,26,0.85); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-style: italic; color: #fff; opacity: 0; transition: opacity 0.3s ease; }
+.duelo-card:hover::before { opacity: 1; }
+.duelo-card.ganador { outline: 2px solid #4ade80; background: #0f2a12; }
+.duelo-card.ganador::before { content: '✓ Elegido'; background: rgba(34,197,94,0.85); opacity: 1; }
+.duelo-card.perdedor { opacity: 0.35; filter: grayscale(70%); transform: scale(0.97); }
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+footer { background: var(--carbon); border-top: 1px solid rgba(201,168,76,0.15); padding: 60px 24px 40px; text-align: center; }
+.footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: var(--crema); margin-bottom: 8px; letter-spacing: -1px; }
+.footer-logo em { color: var(--brasa); font-style: italic; }
+.footer-tagline { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--oro); margin-bottom: 32px; opacity: 0.7; }
+.footer-divider { width: 60px; height: 1px; background: rgba(201,168,76,0.3); margin: 0 auto 28px; }
+.footer-info { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-bottom: 32px; }
+.footer-info-item { text-align: center; }
+.footer-info-item .label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--brasa); display: block; margin-bottom: 6px; }
+.footer-info-item p { font-size: 13px; color: var(--crema2); opacity: 0.7; }
+.footer-copy { font-size: 11px; color: var(--gris); letter-spacing: 1px; }
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .beneficios-grid { grid-template-columns: repeat(2, 1fr); }
+  .recomendados-grid { grid-template-columns: repeat(2, 1fr); }
+  .top-grid { grid-template-columns: repeat(2, 1fr); }
+  .duelo-grid { grid-template-columns: repeat(3, 1fr); }
+  .banner { grid-template-columns: 1fr; }
+  .banner-img-wrap { height: 220px; }
+}
+@media (max-width: 600px) {
+  .beneficios-grid { grid-template-columns: 1fr; }
+  .recomendados-grid { grid-template-columns: repeat(2, 1fr); }
+  .top-grid { grid-template-columns: 1fr; }
+  .duelo-grid { grid-template-columns: repeat(2, 1fr); }
+  #productos { grid-template-columns: repeat(2, 1fr); }
+  .carrito-panel { right: 12px; left: 12px; width: auto; }
+  .footer-info { gap: 24px; }
+  :root {
+    --chat--window--width: 100%;
+    --chat--window--height: 100%;
+  }
+  .n8n-chat-window { border-radius: 0 !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Chapinero · Bogotá · Desde 2020</div>
+    <h1>La <em>Bonga</em><br>Parrilla</h1>
+    <p class="hero-sub">Almuerzo Exclusivo</p>
+    <a href="#menu" class="btn-cta"><span>Explorar el menú</span></a>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- FILTROS STICKY -->
+<div class="filtros-wrap">
+  <div class="filtros-inner" id="filtros"></div>
+</div>
+
+<!-- CARRITO FAB -->
+<div class="carrito-fab" onclick="toggleCarrito()" id="carrito-fab">
+  <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+  <div class="carrito-count" id="carrito-count">0</div>
+</div>
+
+<!-- CARRITO PANEL -->
+<div class="carrito-panel" id="carrito-panel">
+  <div class="carrito-header"><h3>Tu pedido</h3></div>
+  <ul class="carrito-items" id="lista-carrito"></ul>
+  <div class="carrito-footer">
+    <div class="carrito-total">
+      <span>Total</span>
+      <strong id="total">$0</strong>
+    </div>
+    <div class="carrito-btns">
+      <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar</button>
+      <button class="btn-pagar" onclick="pagar()">Pedir por WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- BANNER -->
+<div class="banner">
+  <div class="banner-img-wrap">
+    <img src="https://images.unsplash.com/photo-1558030006-450675393462?w=800&q=80" alt="Churrasco a la parrilla">
+  </div>
+  <div class="banner-text">
+    <p class="banner-label">Nuestra promesa</p>
+    <h2>Lo mejor a la parrilla, directo a tu mesa</h2>
+    <div class="banner-divider"></div>
+    <p>Cortes frescos, sazón casera y el sabor de una parrilla de verdad. Almuerzos, carnes, sopas y bebidas para tu empresa o para ti. Domicilio, envío y recogida en tienda.</p>
+  </div>
+</div>
+
+<!-- MENÚ -->
+<div id="menu" style="padding-top:40px;">
+  <div class="section-header">
+    <div>
+      <p class="section-label">Catálogo</p>
+      <h2 class="section-title">Nuestro Menú</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+  <div class="section-wrap">
+    <div id="productos"></div>
+  </div>
+</div>
+
+<!-- BENEFICIOS -->
+<div style="margin-top:80px;">
+  <div class="section-header">
+    <div>
+      <p class="section-label">Por qué elegirnos</p>
+      <h2 class="section-title">La experiencia Bonga</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+  <div class="section-wrap">
+    <div class="beneficios-grid">
+      <div class="beneficio-card"><span class="beneficio-icon">💰</span><h3>Precio justo</h3><p>Comida de calidad desde $17.000. El mejor almuerzo sin romper el bolsillo.</p></div>
+      <div class="beneficio-card"><span class="beneficio-icon">🍖</span><h3>Gran variedad</h3><p>Carnes, sopas, almuerzos ejecutivos, bebidas y más. Algo para cada gusto.</p></div>
+      <div class="beneficio-card"><span class="beneficio-icon">🚴</span><h3>Domicilio rápido</h3><p>Te llevamos el pedido a la oficina. También puedes recoger en tienda.</p></div>
+      <div class="beneficio-card"><span class="beneficio-icon">🏢</span><h3>Ideal para empresas</h3><p>Pedidos corporativos y almuerzos de equipo con atención especial.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECOMENDADOS -->
+<div>
+  <div class="section-header">
+    <div>
+      <p class="section-label">Selección del chef</p>
+      <h2 class="section-title">Recomendados del día</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+  <div class="section-wrap">
+    <div class="recomendados-grid" id="recomendados"></div>
+  </div>
+</div>
+
+<!-- TOP -->
+<div>
+  <div class="section-header">
+    <div>
+      <p class="section-label">Los más votados</p>
+      <h2 class="section-title">Favoritos</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+  <div class="section-wrap">
+    <div class="top-grid" id="top"></div>
+  </div>
+</div>
+
+<!-- DUELO -->
+<div>
+  <div class="section-header">
+    <div>
+      <p class="section-label">Tú decides</p>
+      <h2 class="section-title">¿Cuál prefieres hoy?</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+  <div class="section-wrap">
+    <p class="duelo-instruccion">Haz clic en tu plato favorito para subirlo en el ranking</p>
+    <div class="duelo-grid" id="duelo"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">La <em>Bonga</em> Parrilla</div>
+  <p class="footer-tagline">Almuerzo exclusivo · Chapinero</p>
+  <div class="footer-divider"></div>
+  <div class="footer-info">
+    <div class="footer-info-item"><span class="label">Ubicación</span><p>Chapinero, Bogotá</p></div>
+    <div class="footer-info-item"><span class="label">Contacto</span><p>WhatsApp · Instagram</p></div>
+    <div class="footer-info-item"><span class="label">Pagos</span><p>Nequi · Daviplata · Efectivo</p></div>
+    <div class="footer-info-item"><span class="label">Modalidad</span><p>Domicilio · Envío · Tienda</p></div>
+  </div>
+  <p class="footer-copy">&copy; 2026 La Bonga Parrilla — Todos los derechos reservados</p>
+</footer>
+
+<!-- CHAT n8n -->
+<div id="n8n-chat"></div>
+
+<script type="module">
+import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+createChat({
+  target: '#n8n-chat',
+  webhookUrl: 'https://jpmg2003.app.n8n.cloud/webhook/5f448207-173c-4e2a-9f36-c87f180cf997/chat',
+  mode: 'window',
+  showWelcomeScreen: true,
+  initialMessages: [
+    '🔥 Bienvenido a La Bonga Parrilla',
+    '🍖 Parrilla premium, almuerzos y sopas en Chapinero',
+    '😋 ¿Qué te gustaría pedir hoy?'
+  ],
+  i18n: {
+    es: {
+      title: 'La Bonga Parrilla',
+      subtitle: 'Parrilla · Almuerzos · Sopas · Desayunos',
+      footer: '🔥 Sabor auténtico a la parrilla',
+      getStarted: 'Comenzar',
+      inputPlaceholder: 'Escribe tu pedido o pregunta...'
+    }
+  }
+});
+</script>
+
+<script>
+const productos = [
+  // Parrilla — imágenes de carnes a la brasa reales
+  { nombre: "Churrasco",             precio: 18000, categoria: "Parrilla",   imagen: "https://images.unsplash.com/photo-1558030006-450675393462?w=600&q=80", elo: 1200 },
+  { nombre: "Costilla BBQ",          precio: 18000, categoria: "Parrilla",   imagen: "https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80", elo: 1100 },
+  { nombre: "Pechuga a la Parrilla", precio: 17000, categoria: "Parrilla",   imagen: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600&q=80", elo: 1050 },
+  { nombre: "Lomo de Cerdo",         precio: 18000, categoria: "Parrilla",   imagen: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=600&q=80", elo: 1000 },
+  // Almuerzos — plato corriente con arroz, proteína y ensalada
+  { nombre: "Almuerzo Ejecutivo",    precio: 17000, categoria: "Almuerzos",  imagen: "https://images.unsplash.com/photo-1574484284002-952d92456975?w=600&q=80", elo: 1000 },
+  { nombre: "Bandeja Paisa",         precio: 18000, categoria: "Almuerzos",  imagen: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&q=80", elo: 1000 },
+  { nombre: "Arroz con Pollo",       precio: 17000, categoria: "Almuerzos",  imagen: "https://images.unsplash.com/photo-1604908177453-7462950a6a3b?w=600&q=80", elo: 1000 },
+  // Sopas — caldos y sopas humeantes
+  { nombre: "Sancocho de Gallina",   precio: 17000, categoria: "Sopas",      imagen: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80", elo: 1000 },
+  { nombre: "Ajiaco Bogotano",       precio: 17000, categoria: "Sopas",      imagen: "https://images.unsplash.com/photo-1608835291093-394b0c943a75?w=600&q=80", elo: 1000 },
+  { nombre: "Sopa de Mondongo",      precio: 17000, categoria: "Sopas",      imagen: "https://images.unsplash.com/photo-1600803907087-f56d462fd26b?w=600&q=80", elo: 1000 },
+  // Bebidas
+  { nombre: "Jugo Natural",          precio: 5000,  categoria: "Bebidas",    imagen: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600&q=80", elo: 1000 },
+  { nombre: "Limonada de Coco",      precio: 6000,  categoria: "Bebidas",    imagen: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=600&q=80", elo: 1000 },
+  { nombre: "Agua Panela con Limón", precio: 3000,  categoria: "Bebidas",    imagen: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&q=80", elo: 1000 },
+  // Desayunos
+  { nombre: "Calentado Paisa",       precio: 12000, categoria: "Desayunos",  imagen: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80", elo: 1000 },
+  { nombre: "Changua con Huevo",     precio: 10000, categoria: "Desayunos",  imagen: "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=600&q=80", elo: 1000 },
+];
+
+let carrito = JSON.parse(localStorage.getItem("bonga_carrito") || "[]");
+const fmt = p => "$" + p.toLocaleString("es-CO");
+const fallback = "https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80";
+
+function mostrarProductos(lista) {
+  const cont = document.getElementById("productos");
+  cont.innerHTML = "";
+  lista.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "producto-card";
+    div.innerHTML = `
+      <div class="producto-img">
+        <img src="${p.imagen}" alt="${p.nombre}" onerror="this.src='${fallback}'">
+        <div class="producto-cat">${p.categoria}</div>
+      </div>
+      <div class="producto-body">
+        <div class="producto-nombre">${p.nombre}</div>
+        <div class="producto-precio">${fmt(p.precio)}</div>
+      </div>
+      <button class="producto-add">Agregar al pedido</button>
+    `;
+    const btn = div.querySelector(".producto-add");
+    btn.addEventListener("click", () => {
+      agregarCarrito({ ...p });
+      animarVuelo(div.querySelector("img"));
+      btn.classList.add("agregado");
+      btn.textContent = "Agregado";
+      setTimeout(() => { btn.classList.remove("agregado"); btn.textContent = "Agregar al pedido"; }, 1600);
+    });
+    cont.appendChild(div);
+  });
+}
+
+function animarVuelo(imgEl) {
+  const fab = document.getElementById("carrito-fab");
+  if (!fab || !imgEl) return;
+  const r1 = imgEl.getBoundingClientRect();
+  const r2 = fab.getBoundingClientRect();
+  const clone = imgEl.cloneNode();
+  clone.classList.add("fly-img");
+  clone.style.cssText = `top:${r1.top}px;left:${r1.left}px;width:${r1.width}px;height:${r1.height}px;`;
+  document.body.appendChild(clone);
+  setTimeout(() => {
+    clone.style.top = r2.top + "px";
+    clone.style.left = r2.left + "px";
+    clone.style.width = "52px";
+    clone.style.height = "52px";
+    clone.style.opacity = "0";
+  }, 30);
+  setTimeout(() => clone.remove(), 850);
+}
+
+function agregarCarrito(p) {
+  carrito.push(p);
+  localStorage.setItem("bonga_carrito", JSON.stringify(carrito));
+  actualizarCarrito();
+}
+
+function actualizarCarrito() {
+  const lista = document.getElementById("lista-carrito");
+  const count = document.getElementById("carrito-count");
+  const totalEl = document.getElementById("total");
+  lista.innerHTML = "";
+  let suma = 0;
+  carrito.forEach(p => {
+    suma += p.precio;
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="item-name">${p.nombre}</span><span class="item-price">${fmt(p.precio)}</span>`;
+    lista.appendChild(li);
+  });
+  totalEl.textContent = fmt(suma);
+  if (carrito.length > 0) {
+    count.style.display = "flex";
+    count.textContent = carrito.length;
+  } else {
+    count.style.display = "none";
+  }
+}
+
+function vaciarCarrito() {
+  carrito = [];
+  localStorage.setItem("bonga_carrito", JSON.stringify(carrito));
+  actualizarCarrito();
+}
+
+function toggleCarrito() {
+  document.getElementById("carrito-panel").classList.toggle("open");
+}
+
+function pagar() {
+  if (!carrito.length) { alert("Tu pedido está vacío"); return; }
+  let msg = "🔥 *Pedido La Bonga Parrilla*\n\n*Platos:*\n";
+  carrito.forEach(i => { msg += `• ${i.nombre} — ${fmt(i.precio)}\n`; });
+  const total = carrito.reduce((s, i) => s + i.precio, 0);
+  msg += `\n*TOTAL:* ${fmt(total)} COP\n\n`;
+  msg += "*Datos de entrega:*\nNombre:\nTeléfono:\nDirección:\nBarrio:\nModalidad: Domicilio / Recogida\n\n";
+  msg += "*Pago:* Nequi / Daviplata / Efectivo";
+  window.open(`https://wa.me/573000000000?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function crearFiltros() {
+  const nav = document.getElementById("filtros");
+  const cats = ["Todos", ...new Set(productos.map(p => p.categoria))];
+  cats.forEach((cat, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = cat;
+    if (i === 0) btn.classList.add("active");
+    btn.addEventListener("click", () => {
+      nav.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      mostrarProductos(cat === "Todos" ? productos : productos.filter(p => p.categoria === cat));
+    });
+    nav.appendChild(btn);
+  });
+}
+
+function mostrarRecomendados() {
+  const r = document.getElementById("recomendados");
+  const rand = [...productos].sort(() => 0.5 - Math.random()).slice(0, 4);
+  r.innerHTML = rand.map(p => `
+    <div class="card-rec">
+      <div class="card-rec-img"><img src="${p.imagen}" alt="${p.nombre}" onerror="this.src='${fallback}'"></div>
+      <div class="card-rec-body"><h3>${p.nombre}</h3><p>${fmt(p.precio)}</p></div>
+    </div>
+  `).join("");
+}
+
+function mostrarTop() {
+  const t = document.getElementById("top");
+  const top3 = [...productos].sort((a, b) => b.elo - a.elo).slice(0, 3);
+  t.innerHTML = top3.map((p, i) => `
+    <div class="card-top">
+      <div class="card-top-img">
+        <div class="card-top-rank">#${i + 1}</div>
+        <img src="${p.imagen}" alt="${p.nombre}" onerror="this.src='${fallback}'">
+      </div>
+      <div class="card-top-body">
+        <h3>${p.nombre}</h3>
+        <div class="card-top-elo">Votos: <span>${p.elo}</span></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function duelo() {
+  const d = document.getElementById("duelo");
+  const sel = [...productos].sort(() => 0.5 - Math.random()).slice(0, 10);
+  d.innerHTML = "";
+  sel.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "duelo-card";
+    div.innerHTML = `
+      <div class="duelo-card-img"><img src="${p.imagen}" alt="${p.nombre}" onerror="this.src='${fallback}'"></div>
+      <div class="duelo-card-body">
+        <h3>${p.nombre}</h3>
+        <div class="duelo-elo">${p.elo} pts</div>
+      </div>
+    `;
+    div.addEventListener("click", () => {
+      sel.forEach(o => { o.nombre === p.nombre ? o.elo += 15 : o.elo = Math.max(900, o.elo - 2); });
+      mostrarTop();
+      d.querySelectorAll(".duelo-card").forEach(c => { c.classList.remove("ganador"); c.classList.add("perdedor"); });
+      div.classList.remove("perdedor");
+      div.classList.add("ganador");
+      setTimeout(() => duelo(), 1400);
+    });
+    d.appendChild(div);
+  });
+}
+
+crearFiltros();
+mostrarProductos(productos);
+mostrarRecomendados();
+mostrarTop();
+duelo();
+actualizarCarrito();
+
+document.addEventListener("click", e => {
+  const panel = document.getElementById("carrito-panel");
+  const fab = document.getElementById("carrito-fab");
+  if (!panel.contains(e.target) && !fab.contains(e.target)) panel.classList.remove("open");
+});
+</script>
+
+</body>
+</html>
